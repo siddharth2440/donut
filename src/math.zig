@@ -6,15 +6,22 @@ pub const PI: f64 = math.pi;
 pub const inner_radius: f64 = 1.0; // R1
 pub const outer_radius: f64 = 2.0; // R2
 
-const theta_step: f64 = 0.07;
-const phi_step: f64 = 0.07;
+pub const theta_step: f64 = 0.07;
+pub const phi_step: f64 = 0.07;
 
-const k1: f64 = 18.0;
-const k2: f64 = 5.0;
+pub const k1: f64 = 18.0;
+pub const k2: f64 = 5.0;
 
-const Math = struct {
-    pub fn get_torus_point(r1: f64, r2: f64, theta: f64) @Vector(3, f64) {
-        return .{ r2 + r1 * @cos(theta), r1 * @sin(theta), 0.0 };
+pub const width: usize = 80;
+pub const height: usize = 24;
+
+pub const Math = struct {
+    pub fn get_torus_point(theta: f64, phi: f64) @Vector(3, f64) {
+        return .{
+            (outer_radius + inner_radius * @cos(theta)) * @cos(phi),
+            inner_radius * @sin(theta),
+            -((outer_radius + inner_radius * @cos(theta))) * @sin(phi),
+        };
     }
 
     pub fn rotate_around_x(point: @Vector(3, f64), angle: f64) @Vector(3, f64) {
@@ -36,8 +43,14 @@ const Math = struct {
             return null;
         }
 
-        return .{ k1 * (point[0] / depth), k2 * (point[1] / depth) };
+        return .{ k1 * (point[0] / depth), k1 * (point[1] / depth) };
+    }
+
+    pub fn calculate_normal(theta: f64, phi: f64) @Vector(3, f64) {
+        return .{
+            @cos(theta) * @cos(phi),
+            @sin(theta),
+            -@cos(theta) * @sin(phi),
+        };
     }
 };
-
-// pub fn clear_screen(x_cells: f64, y_cells: f64) !void {}
